@@ -27,4 +27,4 @@ def merge_data(class_name, final_csv_name, raw_data_dir = data_path):
     # return final_df
 
 
-merge_data('class_U', 'data_U_17')
+merge_data('class_D', 'data_D_17')

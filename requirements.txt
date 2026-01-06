@@ -13,4 +13,7 @@ ipywidgets==8.1.2
 tensorflow==2.14.0
 tensorflow-metal==1.1.0; platform_system=='Darwin'
 psynlig==0.2.2.dev0
-pydot==2.0.0
+# pydot==2.0.0
+pydot==4.0.1
+pydotplus==2.0.2
+graphviz==0.21

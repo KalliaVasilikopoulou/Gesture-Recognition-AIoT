@@ -25,8 +25,8 @@ single_instance_path: "PATH TO INSTANCE"
 #--------------------- Data Engineering ----------------------
 # sliding window algorithm parameters
 sliding_window:
-  ws:
-  overlap:
+  ws: 25
+  overlap: 12
   w_type: "hann"
   w_center: True
   print_stats: True
@@ -36,15 +36,15 @@ x_number: 2
 
 # filtering parameterization
 filter:
-  order:
-  wn:
+  order: 5
+  wn: 0.2
   type: "lowpass"
 
 
 #--------------------- $ Data Preparation ----------------------
 # Dimensionality reduction
 PCA:
-  n_comp:
+  n_comp: 0.90
 
 
 #--------------------- Learning ----------------------
@@ -62,6 +62,7 @@ classifier:
 # Parameter Grid for Fine-tuning, for instance, a Grid Search classifier
 fine_tune:
   param_grid: [
+    {'C': [0.1, 1, 10], 'kernel': ['linear', 'rbf'], 'gamma': ['scale', 'auto']},
     {'C': [1, 10, 100, 1000], 'kernel': ['linear']},
     {'C': [1, 10, 100, 1000], 'gamma': [0.001, 0.0001], 'kernel': ['rbf']},
    ]
@@ -70,6 +71,6 @@ fine_tune:
 
 # Classifier - Neural Network
 fit:
-  epochs:
-  batch:
-  verbose: "auto"
+  epochs: 50
+  batch: 32
+  verbose: 1

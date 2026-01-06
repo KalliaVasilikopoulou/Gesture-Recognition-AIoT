@@ -19,6 +19,105 @@ def plot_instance_time_domain(df: pd.DataFrame):
     plt.ylabel('Axes', fontsize=20)
 
 
+def plot_instances_time_domain_for_class(dfs: list[pd.DataFrame], cls: str):#, charts_per_row: int):
+    """Visualizes the movement instance to a plot in time domain.
+
+    Args:
+        df: The DataFrame to be visualized in time domain.
+
+    Returns:
+
+    """
+    # cols = charts_per_row
+    # rows = len(dfs) // cols + len(dfs) % cols
+
+    cols = 2
+    # rows = len(dfs) // cols + len(dfs) % cols
+    fig, axes = plt.subplots(len(dfs), 2, figsize=(13, int(3.5*len(dfs))))
+    for idx, df in enumerate(dfs):
+        # r = idx // cols
+        # c = idx % cols
+
+        # Accelerometer
+        axes[idx,0].set_title(cls + ": Session #" + str(idx+1) + "\nAccelerometer results", fontdict={"size":10})
+        axes[idx,0].set_xlabel("Samples")
+        axes[idx,0].set_ylabel("Acceleration (m/s²)")
+
+        axes[idx,0].plot(df["acc_x"], label="acc_x")
+        axes[idx,0].plot(df["acc_y"], label="acc_y")
+        axes[idx,0].plot(df["acc_z"], label="acc_z")
+    
+        axes[idx,0].legend(fontsize=9)
+
+        # Gyroscope
+        axes[idx,1].set_title(cls + ": Session #" + str(idx+1) + "\nGyroscope results", fontdict={"size":10})
+        axes[idx,1].set_xlabel("Samples")
+        axes[idx,1].set_ylabel("Rotation (°/s)")
+
+        axes[idx,1].plot(df["gyr_x"], label="gyr_x")
+        axes[idx,1].plot(df["gyr_y"], label="gyr_y")
+        axes[idx,1].plot(df["gyr_z"], label="gyr_z")
+
+        axes[idx,1].legend(fontsize=9)
+
+
+        # Adjust layout to prevent overlap
+        plt.tight_layout()
+
+    # sess_num +=1
+
+
+
+def plot_instances_time_domain_for_class_numpy(arrays: list[pd.DataFrame], cls: str = "Uknown class"):#, charts_per_row: int):
+    """Visualizes the movement instance to a plot in time domain.
+
+    Args:
+        arrays: The numpy arrays to be visualized in time domain.
+
+    Returns:
+
+    """
+    # cols = charts_per_row
+    # rows = len(dfs) // cols + len(dfs) % cols
+
+    cols = 2
+    # rows = len(dfs) // cols + len(dfs) % cols
+    fig, axes = plt.subplots(len(arrays), 2, figsize=(13, int(3.5*len(arrays))))
+    for idx, arr in enumerate(arrays):
+        # r = idx // cols
+        # c = idx % cols
+
+        # print(arr[:,0][:10], '\n' , arr[:,1][:10])
+        # exit()
+        # Accelerometer
+        axes[idx,0].set_title(cls + ": Session #" + str(idx+1) + "\nAccelerometer results", fontdict={"size":10})
+        axes[idx,0].set_xlabel("Samples")
+        axes[idx,0].set_ylabel("Acceleration (m/s²)")
+
+        axes[idx,0].plot(arr[:,0], label="acc_x")
+        axes[idx,0].plot(arr[:,1], label="acc_y")
+        axes[idx,0].plot(arr[:,2], label="acc_z")
+    
+        axes[idx,0].legend(fontsize=9)
+
+        # Gyroscope
+        axes[idx,1].set_title(cls + ": Session #" + str(idx+1) + "\nGyroscope results", fontdict={"size":10})
+        axes[idx,1].set_xlabel("Samples")
+        axes[idx,1].set_ylabel("Rotation (°/s)")
+
+        axes[idx,1].plot(arr[:,3], label="gyr_x")
+        axes[idx,1].plot(arr[:,4], label="gyr_y")
+        axes[idx,1].plot(arr[:,5], label="gyr_z")
+
+        axes[idx,1].legend(fontsize=9)
+
+
+        # Adjust layout to prevent overlap
+        plt.tight_layout()
+
+    # sess_num +=1
+
+
 def plot_instance_3d(
         df: pd.DataFrame,
         axes_list: tuple = ("acc_x", "acc_y", "acc_z")
@@ -118,3 +217,54 @@ def plot_scatter_pca(
         ax.set_zlabel('Third Principal Component')
     else:
         print("The DataFrame has more than 4 columns.")
+
+
+def plot_scatter_pca_with_legend(
+        df: pd.DataFrame,
+        labels,
+        cmap_set: str = "plasma"
+):
+    """Visualizes PCA components with external labels.
+
+    Args:
+        df: PCA-transformed DataFrame.
+        labels: Label array/Series (e.g., y_train).
+        cmap_set: Colormap name.
+
+    """
+    import numpy as np
+    labels = np.array(labels)
+    unique_labels = np.unique(labels)
+    colors = plt.get_cmap(cmap_set)(np.linspace(0, 1, len(unique_labels)))
+
+    if df.shape[1] == 2:
+        plt.style.use('classic')
+        plt.figure(figsize=(16, 8))
+
+        for i, ul in enumerate(unique_labels):
+            idx = labels == ul
+            plt.scatter(df.iloc[idx, 0], df.iloc[idx, 1], color=colors[i], label=str(ul))
+
+        plt.xlabel('First Principal Component')
+        plt.ylabel('Second Principal Component')
+        plt.legend(title="Label")
+
+    elif df.shape[1] == 3:
+        from mpl_toolkits.mplot3d import Axes3D
+        plt.style.use('classic')
+        fig = plt.figure(figsize=(16, 8))
+        ax = fig.add_subplot(111, projection='3d')
+
+        for i, ul in enumerate(unique_labels):
+            idx = labels == ul
+            ax.scatter(df.iloc[idx, 0], df.iloc[idx, 1], df.iloc[idx, 2],
+                       color=colors[i], label=str(ul))
+
+        ax.set_xlabel('First Principal Component')
+        ax.set_ylabel('Second Principal Component')
+        ax.set_zlabel('Third Principal Component')
+        ax.legend(title="Label")
+
+    else:
+        print("The DataFrame should contain 2 or 3 PCA components.")
+
